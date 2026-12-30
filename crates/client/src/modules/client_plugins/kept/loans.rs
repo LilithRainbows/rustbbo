@@ -1,7 +1,7 @@
 use crate::engine::options::{Lent, Switch};
 use crate::host::{Ctx, Event};
 use crate::modules::game_furni::moving::Reach;
-use crate::modules::game_sound::{SoundRequest, VolumeKind};
+use crate::modules::game_sound::{SoundRequest, SoundStatus, TraxProgress, VolumeKind};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Loans {
@@ -12,6 +12,7 @@ pub struct Loans {
     walk_behind_users: Option<bool>,
     height: Option<f64>,
     reach: Reach,
+    trax: Option<u32>,
 }
 
 impl Loans {
@@ -23,6 +24,29 @@ impl Loans {
     pub fn hear_at(&mut self, ctx: &mut Ctx, kind: VolumeKind, level: f32) {
         self.volumes[kind as usize] = Some(level);
         ctx.emit(Event::Sound(SoundRequest::Lend(kind, level)));
+    }
+
+    pub fn play_trax(&mut self, ctx: &mut Ctx, song: &str, start: f64) {
+        let sound = &mut ctx.state.sound;
+        sound.last_ticket = sound.last_ticket.wrapping_add(1);
+        let ticket = sound.last_ticket;
+        self.trax = Some(ticket);
+        ctx.emit(Event::Sound(SoundRequest::PlayTrax { ticket, song: song.into(), start }));
+    }
+
+    pub fn stop_trax(&mut self, ctx: &mut Ctx) {
+        if let Some(ticket) = self.trax.take() {
+            ctx.emit(Event::Sound(SoundRequest::StopTrax(ticket)));
+        }
+    }
+
+    pub fn trax(&self, status: &SoundStatus) -> Option<TraxProgress> {
+        let ticket = self.trax?;
+        Some(match status.trax {
+            Some(trax) if trax.ticket == ticket => trax.progress,
+            _ if status.last_ticket == ticket => TraxProgress::Loading,
+            _ => TraxProgress::Over,
+        })
     }
 
     pub fn carry_at(&mut self, ctx: &mut Ctx, height: Option<f64>) {
@@ -64,7 +88,8 @@ impl Loans {
         ctx.state.wired_clicks.set_walk_behind_users(is_on);
     }
 
-    pub fn give_back<'a>(self, ctx: &mut Ctx, others: impl Iterator<Item = &'a Self> + Clone) {
+    pub fn give_back<'a>(mut self, ctx: &mut Ctx, others: impl Iterator<Item = &'a Self> + Clone) {
+        self.stop_trax(ctx);
         if self.bubble.is_some() {
             let lent = &mut ctx.state.chat_style.lent;
             *lent = lent.and(others.clone().filter_map(|other| other.bubble).last());
@@ -110,6 +135,7 @@ mod tests {
     use super::*;
     use crate::engine::Engine;
     use crate::host::Client;
+    use crate::modules::game_sound::TraxStatus;
 
     #[test]
     fn a_setting_goes_back_to_the_one_of_the_player() {
@@ -182,5 +208,23 @@ mod tests {
         assert!(ctx.state.wired_clicks.walks_behind_users());
         first.give_back(ctx, [].iter());
         assert!(!ctx.state.wired_clicks.walks_behind_users());
+    }
+
+    #[test]
+    fn a_plugin_is_only_told_of_its_own_song() {
+        let mut engine = Engine::new(Default::default(), |_| {});
+        let mut bus = Bus::<Client>::default();
+        let ctx = &mut Ctx { state: &mut engine.state, bus: &mut bus, module: "test" };
+        let (mut first, mut second) = (Loans::default(), Loans::default());
+        first.play_trax(ctx, "1:1,1", 0.0);
+        assert!(matches!(first.trax(&ctx.state.sound), Some(TraxProgress::Loading)) && second.trax(&ctx.state.sound).is_none());
+        ctx.state.sound.trax = Some(TraxStatus { ticket: 1, progress: TraxProgress::Failed });
+        assert!(matches!(first.trax(&ctx.state.sound), Some(TraxProgress::Failed)));
+        second.play_trax(ctx, "1:1,1", 0.0);
+        assert!(matches!([&first, &second].map(|of| of.trax(&ctx.state.sound)), [Some(TraxProgress::Failed), Some(TraxProgress::Loading)]));
+        ctx.state.sound.trax = Some(TraxStatus { ticket: 2, progress: TraxProgress::Loading });
+        assert!(matches!(first.trax(&ctx.state.sound), Some(TraxProgress::Over)));
+        first.stop_trax(ctx);
+        assert!(first.trax(&ctx.state.sound).is_none() && second.trax(&ctx.state.sound).is_some());
     }
 }

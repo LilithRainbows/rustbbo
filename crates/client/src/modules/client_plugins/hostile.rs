@@ -493,6 +493,18 @@ fn only_one_window_of_the_client_is_closed_at_a_time() {
 }
 
 #[test]
+fn the_song_of_a_plugin_ends_with_it() {
+    let mut bench = Bench::new(&[("evil", asks(1, vec![call_of(|| Sounds.play_trax("1:1,1", 0.0))]))]);
+    bench.act();
+    bench.with(|plugins, ctx| drop(plugins.forget(ctx, Path::new("evil.plugin"))));
+    let sounds = bench.events();
+    let [.., Event::Sound(SoundRequest::PlayTrax { ticket, song, .. }), Event::Sound(stopped)] = sounds.as_slice() else {
+        panic!("{sounds:?}")
+    };
+    assert_eq!((&**song, stopped), ("1:1,1", &SoundRequest::StopTrax(*ticket)));
+}
+
+#[test]
 fn what_a_plugin_put_in_the_place_of_a_choice_goes_with_it() {
     let gone: [fn(&mut Plugins, &mut Ctx); 2] = [
         |plugins, ctx| drop(plugins.forget(ctx, Path::new("evil.plugin"))),

@@ -28,6 +28,36 @@ Volume::Music.set(50);
 
 A volume you set lasts while your plugin runs. The player gets theirs back when it stops, and what they move themselves wins.
 
+### Songs of the sound machine
+
+`Sounds.play_trax` plays a song written as in a sound machine. Only the player hears it, over the music of the room, which
+comes back when it ends:
+
+```rust
+Sounds.play_trax("1:1,4;0,2;5,2:2:10,8", 0.0);
+```
+
+A song has its channels one after another, each one with its number and its samples: `1:1,4;0,2` is the channel 1 with the
+sample 1 during 4 bars and then 2 bars of silence. A bar lasts 2 seconds. It has up to four channels of 10 minutes, and a sample
+that does not exist is silence.
+
+The samples are downloaded the first time, so it does not begin at once. `Sounds.trax()` says how it goes:
+
+```rust
+match Sounds.trax() {
+    Some(TraxState::Loading) => ui.text("Loading the sounds…"),
+    Some(TraxState::Playing(second)) => ui.text(format!("{second:.0} s")),
+    Some(TraxState::Failed) => ui.text("It could not be loaded"),
+    Some(TraxState::Over) | None => ui.text("Nothing plays"),
+};
+```
+
+Each plugin is only told of its own song. When another one plays, that of before is over. `Sounds.stop_trax()` stops yours, and so
+does the end of your plugin.
+
+`Sounds.trax_packs()` gives every pack with its name, its colour, its nine samples and the code of its furni, and
+`Sounds.play_sample(pack.samples[0])` lets the player hear one alone.
+
 ## Languages
 
 Write the plugin in English. Put the other languages in `texts/`, one file for each, with your text and how it is said:

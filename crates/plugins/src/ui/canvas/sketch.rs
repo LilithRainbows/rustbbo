@@ -40,6 +40,18 @@ pub enum Shape {
     Badge(String),
     /// A picture of the client, by its name.
     ClientImage(String),
+    /// A part of a picture: where it begins in it and its size.
+    Part { of: Whole, from: Point, width: u32, height: u32 },
+}
+
+/// The picture a part is taken from.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub enum Whole {
+    /// One of the plugin.
+    Image(Image),
+    /// One of the client, by its name.
+    ClientImage(String),
 }
 
 /// One thing of a canvas: what it is, where it is and how it looks.
@@ -328,6 +340,20 @@ impl Drawn<'_> {
         if let Shape::Text { is_centred, .. } = &mut self.figure.shape {
             *is_centred = true;
         }
+        self
+    }
+
+    /// Only a part of it, for a picture that has several in one: where the part begins in the picture and its size. Its corner is then
+    /// in the point: `draw.image(image!("icons.png"), (40, 25)).part((16, 0), (16, 16))`. It works with those of `image` and
+    /// `client_image`.
+    pub fn part(self, from: impl Into<Point>, (width, height): (u32, u32)) -> Self {
+        let of = match &self.figure.shape {
+            Shape::Image(image) => Whole::Image(image.clone()),
+            Shape::ClientImage(name) => Whole::ClientImage(name.clone()),
+            Shape::Part { of, .. } => of.clone(),
+            _ => return self,
+        };
+        self.figure.shape = Shape::Part { of, from: from.into(), width, height };
         self
     }
 

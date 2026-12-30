@@ -55,7 +55,7 @@ pub mod ui;
 pub mod windows;
 pub mod wire;
 
-pub use plugin_macros::{Choice, actions, events, image, part, plugin, saved, view};
+pub use plugin_macros::{actions, events, image, part, plugin, saved, view, Choice};
 #[doc(hidden)]
 pub use serde;
 
@@ -63,7 +63,7 @@ pub use serde;
 pub const API: u32 = 1;
 
 /// Grows when the API gains something and what was built before goes on working. `tests/format.rs` says when.
-pub const ADDITIONS: u32 = 13;
+pub const ADDITIONS: u32 = 14;
 
 /// The section of the program that says for which version it was built, before anything of it runs.
 #[doc(hidden)]
@@ -98,7 +98,7 @@ pub mod prelude {
     pub use crate::settings::Settings;
     pub use crate::ui::{CanvasTouch, Choice, Gesture, Icon, Image, Point, Sight, Sketch, SlotTouch, Ui};
     pub use crate::windows::{Page, ScreenPart};
-    pub use crate::{Choice, actions, events, image, log, part, plugin, saved, view};
+    pub use crate::{actions, events, image, log, part, plugin, saved, view, Choice};
     #[doc(hidden)]
     pub use plugin_macros::{ask, command, confirm, every, key, menu, overlay, panel, settings, tab, toolbar, window};
 }

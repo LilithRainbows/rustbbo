@@ -13,7 +13,7 @@ const JUKEBOX: i32 = 900;
 const MACHINE: i32 = 901;
 const OTHER_MACHINE: i32 = 902;
 
-fn request(song_id: i32, priority: SongPriority, fade_out: f64) -> SongRequest {
+pub fn request(song_id: i32, priority: SongPriority, fade_out: f64) -> SongRequest {
     SongRequest { song_id, priority, start: 0.0, play_length: 0.0, fade_in: 0.0, fade_out }
 }
 
@@ -25,7 +25,7 @@ fn bar() -> Arc<Pcm> {
     Arc::new(Pcm::mono(vec![0.1; SAMPLES_PER_BAR as usize]))
 }
 
-fn tick(music: &mut Music, audio: &mut Output, seconds: f64) {
+pub fn tick(music: &mut Music, audio: &mut Output, seconds: f64) {
     let mut finished = Vec::new();
     music.update(seconds * 1000.0, audio);
     audio.update(seconds, &mut finished);
@@ -34,14 +34,14 @@ fn tick(music: &mut Music, audio: &mut Output, seconds: f64) {
     }
 }
 
-fn deliver_samples(music: &mut Music, audio: &mut Output) {
+pub fn deliver_samples(music: &mut Music, audio: &mut Output) {
     for id in music.sample_requests() {
-        music.sample_arrived(id, Some(bar()));
+        music.sample_arrived(id, Some(bar()), audio);
     }
     tick(music, audio, 0.0);
 }
 
-fn ready_song(music: &mut Music, audio: &mut Output, id: i32, data: &str) {
+pub fn ready_song(music: &mut Music, audio: &mut Output, id: i32, data: &str) {
     music.add_song_info_request(id);
     music.on_song_info(vec![info(id, data)], audio);
     deliver_samples(music, audio);
@@ -61,7 +61,7 @@ fn a_requested_song_loads_its_samples_then_plays_and_finishes() {
     music.on_song_info(vec![info(40, "1:7,2")], &mut audio);
     assert_eq!(music.playing(), None);
     assert_eq!(music.sample_requests(), vec![7]);
-    music.sample_arrived(7, Some(bar()));
+    music.sample_arrived(7, Some(bar()), &mut audio);
     tick(&mut music, &mut audio, 0.0);
     assert_eq!(music.playing(), Some((0, 40)));
     tick(&mut music, &mut audio, 4.1);
@@ -75,7 +75,7 @@ fn a_failed_sample_clears_the_loading_song() {
     music.on_song_info(vec![info(41, "1:9,1")], &mut audio);
     assert!(music.loading.is_some());
     music.sample_requests();
-    music.sample_arrived(9, None);
+    music.sample_arrived(9, None, &mut audio);
     assert!(music.loading.is_none());
 }
 

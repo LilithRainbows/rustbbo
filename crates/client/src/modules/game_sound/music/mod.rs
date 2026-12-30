@@ -1,4 +1,5 @@
 mod playlist;
+mod plugin_song;
 mod samples;
 mod sequencer;
 #[cfg(test)]
@@ -17,6 +18,7 @@ use super::song_card::SongCard;
 use super::status::{MusicEvent, SongPriority, SongRequest};
 
 pub use playlist::RoomPlaylists;
+use plugin_song::{PLUGIN_SONG, PluginSong};
 use samples::{Processed, TraxSamples};
 use sequencer::Sequencer;
 
@@ -91,6 +93,7 @@ pub struct Music {
     pub events: Vec<MusicEvent>,
     pub fresh_songs: Vec<(i32, Rc<SongCard>)>,
     pub announced: Option<Rc<SongCard>>,
+    plugin: PluginSong,
 }
 
 impl Default for Music {
@@ -122,6 +125,7 @@ impl Default for Music {
             events: Vec::new(),
             fresh_songs: Vec::new(),
             announced: None,
+            plugin: PluginSong::default(),
         }
     }
 }
@@ -162,6 +166,7 @@ impl Music {
             }
         }
         self.load_next_song(audio);
+        self.leave_a_plugin_song_that_ended_unheard(audio);
         self.request_timer += dt_ms;
         while self.request_timer >= SONG_REQUEST_INTERVAL_MS {
             self.request_timer -= SONG_REQUEST_INTERVAL_MS;
@@ -169,13 +174,15 @@ impl Music {
         }
     }
 
-    pub fn sample_arrived(&mut self, id: i32, pcm: Option<Arc<Pcm>>) {
+    pub fn sample_arrived(&mut self, id: i32, pcm: Option<Arc<Pcm>>, audio: &mut Output) {
         match pcm {
             Some(pcm) => self.samples.arrived(id, pcm),
             None => {
                 if self.samples.failed(id) {
                     log::warn!("trax sample {id} failed to load");
-                    self.loading = None;
+                    if self.abandon_loading() == Some(PLUGIN_SONG) {
+                        self.plugin_song_failed(audio);
+                    }
                 }
             }
         }
@@ -252,7 +259,7 @@ impl Music {
         }
         self.validate(id, true);
         if self.ready(id) {
-            self.trax_load_complete(song, audio);
+            self.on_song_loaded(song, audio);
         } else {
             self.loading = Some((id, song));
         }
@@ -511,6 +518,7 @@ impl Music {
         if stopped {
             return true;
         }
+        self.plugin_song_starts(song, priority);
         let (mut start, mut play_length, mut fade_in, mut fade_out) = (SKIP_POSITION_SET, 0.0, DEFAULT_FADE_IN, DEFAULT_FADE_OUT);
         if let Some(request) = valid(priority).and_then(|p| self.requests[p]) {
             start = request.start_pos(self.now);
@@ -531,13 +539,14 @@ impl Music {
         seq.set_fade_out(fade_out);
         seq.set_position(start);
         seq.play(play_length, &mut self.samples, now, audio);
+        self.plugin_song_started(song, start);
         self.playing_priority = priority;
         self.playing_count = self.request_count(priority);
         self.playing_song = song;
         if self.playing_priority <= MAXIMUM_NOTIFY_PRIORITY {
             self.notify_song_playing(song);
         }
-        if priority > PRIORITY_ROOM_PLAYLIST {
+        if priority > PRIORITY_ROOM_PLAYLIST && song != PLUGIN_SONG {
             self.events.push(MusicEvent::SongStarted { song_id: song });
         }
         true
@@ -575,7 +584,7 @@ impl Music {
         }
         let stopped = self.playing_priority;
         self.play_song_with_highest_priority(audio);
-        if stopped >= SongPriority::SongPlay.level() {
+        if stopped >= SongPriority::SongPlay.level() && song != PLUGIN_SONG {
             self.events.push(MusicEvent::SongStopped { song_id: song });
         }
     }

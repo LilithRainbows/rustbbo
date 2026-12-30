@@ -1,6 +1,7 @@
 use std::rc::Rc;
 
 use ahash::AHashMap;
+use platform::clock::Instant;
 use proto::messages::SongDisk;
 
 use super::song_card::SongCard;
@@ -151,6 +152,8 @@ pub enum SoundRequest {
     RequestPlayList,
     PreviewSample(i32),
     StopSamplePreview,
+    PlayTrax { ticket: u32, song: Box<str>, start: f64 },
+    StopTrax(u32),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -193,6 +196,35 @@ pub struct SoundStatus {
     pub playlist: Vec<Song>,
     pub disks: Vec<SongDisk>,
     pub songs: AHashMap<i32, Rc<SongCard>>,
+    pub trax: Option<TraxStatus>,
+    pub last_ticket: u32,
+    pub sample_seconds: AHashMap<i32, f32>,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct TraxPlay {
+    pub since: Instant,
+    pub start: f64,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub enum TraxProgress {
+    Loading,
+    Playing(TraxPlay),
+    Over,
+    Failed,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct TraxStatus {
+    pub ticket: u32,
+    pub progress: TraxProgress,
+}
+
+impl TraxPlay {
+    pub fn second(&self) -> f64 {
+        self.start + self.since.elapsed().as_secs_f64()
+    }
 }
 
 impl SoundStatus {
