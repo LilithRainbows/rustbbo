@@ -94,9 +94,10 @@ impl Allowance {
 
     pub fn charge(&mut self, ctx: &mut Ctx, since: Mark, id: &str) -> Charge {
         let events = ctx.bus.events_since(since);
-        let local = events.iter().filter(|event| stays_in_the_client(event)).count();
+        let local_events = events.iter().filter(|event| stays_in_the_client(event)).count();
+        let local = ctx.bus.injections_since(since) + local_events;
         let interruptions = events.iter().filter(|event| interrupts(event)).count();
-        let messages = ctx.bus.messages_since(since) + events.len() - local - interruptions;
+        let messages = ctx.bus.messages_since(since) + events.len() - local_events - interruptions;
         if messages + local + interruptions == 0 {
             return Charge::Allowed;
         }
@@ -130,6 +131,20 @@ impl Allowance {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn local_packet_injections_use_the_client_order_allowance() {
+        let mut engine = crate::engine::Engine::new(Default::default(), |_| {});
+        let mut bus = framework::Bus::<crate::host::Client>::default();
+        let mark = bus.mark();
+        let mut ctx = Ctx { state: &mut engine.state, bus: &mut bus, module: "test" };
+        let mut allowance = Allowance::default();
+
+        ctx.inject("WiredClickSettings", &[1, 0]);
+
+        assert_eq!(allowance.charge(&mut ctx, mark, "test"), Charge::Allowed);
+        assert_eq!(allowance.orders.left, ORDERS.most - 1.0);
+    }
 
     #[test]
     fn a_person_never_reaches_the_limit_and_a_flood_stops() {

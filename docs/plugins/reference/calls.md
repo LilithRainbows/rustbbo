@@ -239,7 +239,7 @@ The keyboard.
 
 ## Looks
 
-The clothes and the wardrobe.
+The clothes, the wardrobe and a local development editor.
 
 | Call | What it does | Permission |
 |---|---|---|
@@ -248,6 +248,12 @@ The clothes and the wardrobe.
 | `Looks.ask_wardrobe()` | Asks the hotel for the looks saved in your wardrobe. They arrive later at the event `wardrobe`. | [look](permissions.md#look) |
 | `Looks.save(place: u32, look: &Look)` | Saves a look in a place of your wardrobe, from 1 to 10. | [look](permissions.md#look) |
 | `Looks.open()` | Opens the window to change your look. |  |
+| `Looks.open_development_editor()` | Opens a separate editor that exposes every wearable item without membership checks. |  |
+| `Looks.load_development_look(look: &Look)` | Loads a look in the development editor without changing your avatar in the hotel. |  |
+| `Looks.development_look() -> Option<Look>` | The look currently selected in the development editor, or its last selection after closing. |  |
+| `Looks.development_look_save_id() -> u64` | The number of times the development editor has saved a look since the client started. |  |
+| `Looks.development_look_saved_after(save_id: u64) -> Option<Look>` | The latest look saved after `save_id`, without consuming the result. | [look](permissions.md#look) |
+| `Looks.development_editor_is_open() -> bool` | Whether the development editor is open. |  |
 
 ## Market
 
@@ -338,6 +344,7 @@ The messages between the client and the hotel. Use it only for what the rest of 
 | `Packets.send(name: Outgoing, body: &[u8])` | Sends a message, already written. `Outgoing::LookTo.send((4, 7))` is easier. | [packets](permissions.md#packets) |
 | `Packets.block(name: PacketName)` | Stops a message while the plugin runs. `Incoming::PromoArticles.block()` does the same. | [packets](permissions.md#packets) |
 | `Packets.unblock(name: PacketName)` | Lets it through again. | [packets](permissions.md#packets) |
+| `Packets.inject(name: Incoming, body: &[u8])` | Delivers a message to the client as if it had arrived from the hotel; it is not sent to the hotel. | [packets](permissions.md#packets) |
 
 ## Pets
 
@@ -600,13 +607,22 @@ The wired of the room.
 
 ## Client
 
-The settings of the client. The player keeps theirs, and changing one in its window wins over the plugin.
+Client settings and behaviours. Changes the player makes to settings win over plugin overrides.
 
 | Call | What it does | Permission |
 |---|---|---|
 | `Client.is_on(setting: ClientSetting) -> bool` | Whether a setting is on now. `ClientSetting::FollowAvatar.is_on()` does the same. |  |
 | `Client.set(setting: ClientSetting, is_on: bool)` | Changes a setting while the plugin runs. `ClientSetting::FollowAvatar.turn_off()` does the same. |  |
 | `Client.reset(setting: ClientSetting)` | Leaves a setting as the player has it. `ClientSetting::FollowAvatar.reset()` does the same. |  |
+
+## WalkBehindUsers
+
+Uses the local walk-behind behaviour for users. It does not change the room's furni click setting or send a wired packet. While active, including across room changes, server click-setting updates are remembered but do not replace the behaviour; turning it off restores the latest setting received from the hotel. The override ends when the plugin stops.
+
+| Call | What it does | Permission |
+|---|---|---|
+| `WalkBehindUsers.turn_on()` | Enables walk-behind clicks on users, while keeping them selectable for their infostand. |  |
+| `WalkBehindUsers.turn_off()` | Disables the local override and restores the latest user click setting received from the hotel. |  |
 
 ## FloorEditor
 

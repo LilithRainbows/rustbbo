@@ -12,9 +12,9 @@ use crate::engine::options::{Display, Lent, RoomLighting, Switch};
 use crate::engine::pick::{Hits, Target};
 use crate::engine::text::TextCache;
 use crate::modules::game_avatar::Units;
+use crate::modules::game_chat::translate::engine::Settings as Translation;
 use crate::modules::game_furni::FurniRegistry;
 use crate::modules::game_room::RoomView;
-use crate::modules::game_chat::translate::engine::Settings as Translation;
 use crate::modules::game_settings::{Preferences, UiFlag};
 use crate::modules::game_sound::SoundStatus;
 
@@ -42,6 +42,11 @@ pub struct State {
     pub binding: Option<crate::engine::keybinds::Shortcut>,
     pub hits: Hits,
     pub selected: Option<Target>,
+    pub selection_from_user_chooser: bool,
+    pub avatar_development_look: Option<plugins::objects::Look>,
+    pub avatar_development_look_saved: Option<plugins::objects::Look>,
+    pub avatar_development_look_save_id: u64,
+    pub avatar_development_editor_open: bool,
     pub ui: ui::window::Frame,
     pub me: Option<Me>,
     pub furni: FurniRegistry,
@@ -163,7 +168,11 @@ impl State {
         if self.lacks_lights() {
             return RoomLighting::Off;
         }
-        self.options.display.lighting.unwrap_or(if self.rests_lights || self.draws_with_processor() { RoomLighting::Off } else { RoomLighting::Soft })
+        self.options.display.lighting.unwrap_or(if self.rests_lights || self.draws_with_processor() {
+            RoomLighting::Off
+        } else {
+            RoomLighting::Soft
+        })
     }
 
     pub fn shows_chat_input(&self) -> bool {
@@ -179,7 +188,7 @@ impl State {
     }
 
     pub fn is_playing_game(&self) -> bool {
-        self.room.as_ref().is_some_and(|room| room.playing_game) || self.wired_clicks.walks_behind_users()
+        self.room.as_ref().is_some_and(|room| room.playing_game || self.wired_clicks.walks_behind_users())
     }
 
     pub fn is_on(&self, switch: Switch) -> bool {

@@ -9,12 +9,15 @@ use ui::window::CLOSE_BUTTON;
 
 use super::category::ItemKind;
 use super::figure;
-use super::{clothes, effects, model};
-use super::model::{Config, Editor, GridContent, Request, Session};
 use super::images::{GET_MORE_ICON, Images, Paint, REMOVE_ICON, Size, Source};
+use super::model::{Config, Editor, GridContent, Request, Session};
 use super::parts::{PartsTab, TAB_BOY, TAB_GIRL, Tab};
-use super::view::{COLOR_PREFIXES, EditorView, Hovered, LOOK_BITMAP_PREFIX, LOOK_PREFIX, NFT_BITMAP_PREFIX, NFT_PREFIX, PART_BITMAP_PREFIX, PART_PREFIX, PREVIEW, SLOT_IMAGE_PREFIX, SLOT_PREFIX};
+use super::view::{
+    COLOR_PREFIXES, EditorView, Hovered, LOOK_BITMAP_PREFIX, LOOK_PREFIX, NFT_BITMAP_PREFIX, NFT_PREFIX, PART_BITMAP_PREFIX, PART_PREFIX,
+    PREVIEW, SLOT_IMAGE_PREFIX, SLOT_PREFIX,
+};
 use super::wardrobe::{Membership, collection_name_key};
+use super::{clothes, effects, model};
 use crate::host::{Boot, Ctx, Event, Frame};
 use crate::windows::WindowPainter;
 use crate::windows::path::has;
@@ -33,7 +36,8 @@ const CLOTHES_PAGE: &str = "catalog.clothes.page";
 const EFFECTS_TAB: &str = "effects.in.avatar.editor";
 const MISC_TAB: &str = "clothing.misc.tab.enabled";
 const EFFECTS_PAGE: &str = "avatareditor.effects.buy.button.catalog.page.name";
-const EFFECT_PACKETS: [&str; 5] = ["AvatarEffectAdded", "AvatarEffectActivated", "AvatarEffectExpired", "AvatarEffectSelected", "AvatarEffect"];
+const EFFECT_PACKETS: [&str; 5] =
+    ["AvatarEffectAdded", "AvatarEffectActivated", "AvatarEffectExpired", "AvatarEffectSelected", "AvatarEffect"];
 
 #[derive(Default)]
 pub struct Desk {
@@ -50,6 +54,7 @@ pub struct Desk {
 enum Purpose {
     #[default]
     OwnLook,
+    AvatarDevelopment,
     FurniClothes(i32),
 }
 
@@ -114,6 +119,17 @@ fn config(boot: &Boot) -> Config {
         sellable_support: flag(boot, SELLABLE),
         wardrobe_slots: variable(boot, SLOTS).and_then(|v| v.parse().ok()).unwrap_or(DEFAULT_SLOTS),
         clothes_page: variable(boot, CLOTHES_PAGE).filter(|p| !p.is_empty()),
+        development: false,
+    }
+}
+
+fn development_look(editor: &Editor) -> plugins::objects::Look {
+    plugins::objects::Look {
+        figure: editor.figure().figure_string(),
+        gender: match editor.gender {
+            figure::Gender::Male => plugins::objects::Gender::Male,
+            figure::Gender::Female => plugins::objects::Gender::Female,
+        },
     }
 }
 
@@ -179,6 +195,56 @@ impl Desk {
         }
     }
 
+    pub fn open_development(&mut self, ctx: &mut Ctx) {
+        let Some(boot) = ctx.state.boot.clone() else { return };
+        let Some((figure, gender, name)) = ctx.state.me.as_ref().map(|m| (m.figure.clone(), m.gender.clone(), m.name.clone())) else {
+            return;
+        };
+        let first_open = self.editor.is_none();
+        if first_open {
+            let mut config = config(&boot);
+            config.development = true;
+            self.editor = Some(Editor::new(config));
+            let hidden = [Tab::HotLooks, Tab::Effects, Tab::Nfts];
+            self.view = EditorView::new(&boot.content.ui.avatar_editor, &name, &hidden);
+            self.placed = false;
+        }
+        self.purpose = Purpose::AvatarDevelopment;
+        let look = if first_open {
+            Some((figure, gender))
+        } else {
+            self.editor
+                .as_ref()
+                .filter(|editor| !editor.open)
+                .map(|editor| (editor.figure().figure_string(), editor.gender.code().to_owned()))
+        };
+        if let Some((figure, gender)) = look {
+            let session = Self::session(ctx, &boot, &self.owned_sets);
+            if let Some(editor) = self.editor.as_mut() {
+                editor.effects.sync(&ctx.state.avatar_effects, ctx.time());
+                editor.open(&session, &figure, &gender);
+            }
+        }
+        if let Some(view) = self.view.as_mut() {
+            view.window.root.set_caption("Avatar Development Editor");
+            view.window.visible = true;
+        }
+        if let Some(editor) = self.editor.as_ref() {
+            ctx.state.avatar_development_look = Some(development_look(editor));
+        }
+        ctx.state.avatar_development_editor_open = self.editor.as_ref().is_some_and(|editor| editor.open) && self.view.is_some();
+    }
+
+    pub fn load_development(&mut self, ctx: &mut Ctx, figure: &str, gender: &str) {
+        self.open_development(ctx);
+        let Some(boot) = ctx.state.boot.clone() else { return };
+        let session = Self::session(ctx, &boot, &self.owned_sets);
+        if let Some(editor) = self.editor.as_mut() {
+            editor.load_avatar(&session, figure, gender, i32::MAX);
+            ctx.state.avatar_development_look = Some(development_look(editor));
+        }
+    }
+
     pub fn open_effects(&mut self, ctx: &mut Ctx) {
         self.open(ctx);
         let Some(boot) = ctx.state.boot.clone().filter(|boot| flag(boot, EFFECTS_TAB)) else { return };
@@ -211,6 +277,7 @@ impl Desk {
 
     fn click(&mut self, ctx: &mut Ctx, x: i32, y: i32) {
         let Some(boot) = ctx.state.boot.clone() else { return };
+        let purpose = self.purpose;
         let (Some(view), Some(editor)) = (self.view.as_mut(), self.editor.as_mut()) else { return };
         if !editor.open || !view.window.accepts(&ctx.state.ui, x, y) {
             return;
@@ -222,7 +289,15 @@ impl Desk {
             Click::Close => editor.cancel(&session),
             Click::Save => {
                 if editor.save_enabled {
-                    editor.save(&session);
+                    if purpose == Purpose::AvatarDevelopment {
+                        let look = development_look(editor);
+                        ctx.state.avatar_development_look_saved = Some(look.clone());
+                        ctx.state.avatar_development_look_save_id = ctx.state.avatar_development_look_save_id.wrapping_add(1);
+                        ctx.state.avatar_development_look = Some(look);
+                        editor.close();
+                    } else {
+                        editor.save(&session);
+                    }
                 }
             }
             Click::Rotate => editor.rotate(),
@@ -265,6 +340,10 @@ impl Desk {
                     view.set_collectible_text(text);
                 }
             }
+        }
+        if purpose == Purpose::AvatarDevelopment {
+            ctx.state.avatar_development_look = Some(development_look(editor));
+            ctx.state.avatar_development_editor_open = editor.open && view.window.visible;
         }
         if !editor.open {
             view.window.visible = false;
@@ -338,12 +417,20 @@ impl Desk {
         match editor.current {
             Some(Tab::HotLooks) => {
                 for (i, look) in editor.hot_looks.shown.iter().enumerate() {
-                    self.sources.push((format!("{LOOK_BITMAP_PREFIX}{i}"), Source::Look { figure: look.figure.clone(), gender: look.gender.set_gender() }, OUTFIT));
+                    self.sources.push((
+                        format!("{LOOK_BITMAP_PREFIX}{i}"),
+                        Source::Look { figure: look.figure.clone(), gender: look.gender.set_gender() },
+                        OUTFIT,
+                    ));
                 }
             }
             Some(Tab::Nfts) => {
                 for (i, item) in editor.nfts.items.iter().enumerate() {
-                    self.sources.push((format!("{NFT_BITMAP_PREFIX}{i}"), Source::Look { figure: item.figure.clone(), gender: SetGender::parse(&item.gender) }, OUTFIT));
+                    self.sources.push((
+                        format!("{NFT_BITMAP_PREFIX}{i}"),
+                        Source::Look { figure: item.figure.clone(), gender: SetGender::parse(&item.gender) },
+                        OUTFIT,
+                    ));
                 }
             }
             _ => {}
@@ -351,7 +438,11 @@ impl Desk {
         if editor.side == model::Side::Wardrobe {
             for slot in editor.wardrobe.slots.iter().filter(|s| s.shows_figure()) {
                 let figure = slot.figure.clone().unwrap_or_default();
-                self.sources.push((format!("{SLOT_IMAGE_PREFIX}{}", slot.id), Source::Slot { figure, gender: slot.gender().set_gender() }, SLOT));
+                self.sources.push((
+                    format!("{SLOT_IMAGE_PREFIX}{}", slot.id),
+                    Source::Slot { figure, gender: slot.gender().set_gender() },
+                    SLOT,
+                ));
             }
         }
     }

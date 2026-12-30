@@ -99,7 +99,14 @@ impl<H: Host> Modules<H> {
         let m = M::MANIFEST;
         assert!(!self.by_name.contains_key(m.name), "module {} registered twice", m.name);
         self.by_name.insert(m.name, self.entries.len());
-        self.entries.push(Entry { manifest: m, create: create::<H, M>, instance: None, spent: Cost::default(), last: Cost::default(), cost: 0.0 });
+        self.entries.push(Entry {
+            manifest: m,
+            create: create::<H, M>,
+            instance: None,
+            spent: Cost::default(),
+            last: Cost::default(),
+            cost: 0.0,
+        });
         self
     }
 
@@ -282,6 +289,11 @@ impl<H: Host> Modules<H> {
     }
 
     pub fn packet(&mut self, state: &mut H::State, name: &str, body: &[u8]) {
+        self.dispatch_packet(state, name, body);
+        self.settle(state);
+    }
+
+    fn dispatch_packet(&mut self, state: &mut H::State, name: &str, body: &[u8]) {
         let mut body = Cow::Borrowed(body);
         if !self.admitted(state, |guard, ctx| guard.admits_packet(ctx, name, &mut body)) {
             return;
@@ -302,7 +314,6 @@ impl<H: Host> Modules<H> {
                 entry.spent.packets += start.elapsed().as_secs_f32() * 1000.0;
             }
         }
-        self.settle(state);
     }
 
     pub fn update(&mut self, state: &mut H::State, dt: f32) {
@@ -352,7 +363,7 @@ impl<H: Host> Modules<H> {
 
     fn settle(&mut self, state: &mut H::State) {
         for _ in 0..64 {
-            if self.bus.events.is_empty() && self.bus.requests.is_empty() {
+            if self.bus.events.is_empty() && self.bus.requests.is_empty() && self.bus.injections.is_empty() {
                 return;
             }
             let mut events = std::mem::take(&mut self.bus.events);
@@ -382,8 +393,12 @@ impl<H: Host> Modules<H> {
                     log::warn!("module request: {e}");
                 }
             }
+            for (name, body) in std::mem::take(&mut self.bus.injections) {
+                self.dispatch_packet(state, name, &body);
+            }
         }
         log::warn!("events kept emitting more events; dropped the rest");
         self.bus.events.clear();
+        self.bus.injections.clear();
     }
 }

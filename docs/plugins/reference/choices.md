@@ -154,7 +154,7 @@ A bubble of the chat.
 
 ## ClientSetting
 
-Something the player turns on and off in the settings of the client.
+A behaviour of the client that a plugin can change while it runs.
 
 | Method | What it does |
 |---|---|
@@ -173,6 +173,7 @@ Something the player turns on and off in the settings of the client.
 | `ClientSetting::TranslateSent` | With the translator on, what you say is translated. |
 | `ClientSetting::FollowAvatar` | The camera stays on you as you walk. |
 | `ClientSetting::ClickThroughAvatars` | The clicks on a user reach what is behind them. |
+| `ClientSetting::UserChooserWiredClick` | Selecting a user in the User Chooser sends the click-user wired interaction. |
 
 ## Club
 

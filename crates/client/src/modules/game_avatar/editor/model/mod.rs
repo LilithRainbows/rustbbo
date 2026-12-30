@@ -35,6 +35,7 @@ pub struct Config {
     pub sellable_support: bool,
     pub wardrobe_slots: i32,
     pub clothes_page: Option<String>,
+    pub development: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -177,7 +178,7 @@ impl Editor {
 
     pub fn open(&mut self, session: &Session, figure: &str, gender: &str) {
         self.session_club = session.club_level;
-        self.side_enabled = true;
+        self.side_enabled = !self.config.development;
         if !self.open {
             self.open = true;
         }
@@ -185,7 +186,8 @@ impl Editor {
             self.view_update(session);
         }
         self.set_view_to_category(session, Tab::Generic);
-        self.load_avatar(session, figure, gender, session.club_level);
+        let club_level = if self.config.development { i32::MAX } else { session.club_level };
+        self.load_avatar(session, figure, gender, club_level);
         self.changed = true;
     }
 
@@ -283,7 +285,27 @@ mod tests {
     }
 
     fn editor() -> Editor {
-        Editor::new(Config { dimmed: true, club_items_first: true, sellable_support: false, wardrobe_slots: 14, clothes_page: None })
+        Editor::new(Config {
+            dimmed: true,
+            club_items_first: true,
+            sellable_support: false,
+            wardrobe_slots: 14,
+            clothes_page: None,
+            development: false,
+        })
+    }
+
+    #[test]
+    fn development_mode_shows_club_items_and_colors_without_membership() {
+        let data = FigureData::parse(DATA).unwrap();
+        let session = session(&data, 0);
+        let mut editor = Editor::new(Config { development: true, ..Config::default() });
+        editor.open(&session, "hd-185-7", "M");
+        let rules = editor.rules(&session);
+        let chest = PartKind::new("ch").unwrap();
+        let data = super::super::category::generate(&data, chest, &[], rules).unwrap();
+        assert!(data.parts.iter().any(|part| part.id() == 220));
+        assert!(data.palettes.iter().flatten().any(|color| color.color.id == 70));
     }
 
     #[test]

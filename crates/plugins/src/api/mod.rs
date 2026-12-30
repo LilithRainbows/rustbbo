@@ -38,6 +38,7 @@ mod storage;
 mod theme;
 mod trade;
 mod users;
+mod walk_behind_users;
 mod web;
 mod windows;
 pub(crate) mod wired;
@@ -82,6 +83,7 @@ pub use self::storage::{Storage, StorageHost};
 pub use self::theme::{Theme, ThemeHost};
 pub use self::trade::{Trade, TradeHost};
 pub use self::users::{BanTime, Users, UsersHost};
+pub use self::walk_behind_users::{WalkBehindUsers, WalkBehindUsersHost};
 pub use self::web::{Body, Method, Request, Web, WebHost};
 pub use self::windows::{Windows, WindowsHost};
 pub use self::wired::{FurniValue, Holder, Wired, WiredHost, WiredOwner, WiredValue, WiredVariable};
@@ -92,7 +94,8 @@ pub(crate) use self::{
     market::MarketCall, me::MeCall, mood_light::MoodLightCall, my_room::MyRoomCall, navigator::NavigatorCall,
     notifications::NotificationsCall, packets::PacketsCall, pets::PetsCall, pointer::PointerCall, progress::ProgressCall, purse::PurseCall,
     random::RandomCall, room::RoomCall, scenery::SceneryCall, shop::ShopCall, snow_war::SnowWarCall, sounds::SoundsCall,
-    storage::StorageCall, theme::ThemeCall, trade::TradeCall, users::UsersCall, web::WebCall, windows::WindowsCall, wired::WiredCall,
+    storage::StorageCall, theme::ThemeCall, trade::TradeCall, users::UsersCall, walk_behind_users::WalkBehindUsersCall, web::WebCall,
+    windows::WindowsCall, wired::WiredCall,
 };
 use crate::permission::Permission;
 
@@ -210,6 +213,7 @@ areas! {
     Windows(WindowsCall, WindowsHost),
     Wired(WiredCall, WiredHost),
     Client(ClientCall, ClientHost),
+    WalkBehindUsers(WalkBehindUsersCall, WalkBehindUsersHost),
     FloorEditor(FloorEditorCall, FloorEditorHost),
     FriendBar(FriendBarCall, FriendBarHost),
 }

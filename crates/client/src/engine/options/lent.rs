@@ -30,18 +30,33 @@ impl Switch {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct Lent([Option<bool>; Switch::ALL.len()]);
+pub struct Lent {
+    settings: [Option<bool>; Switch::ALL.len()],
+    user_chooser_wired_click: Option<bool>,
+}
 
 impl Lent {
     pub fn of(&self, switch: Switch) -> Option<bool> {
-        self.0[switch as usize]
+        self.settings[switch as usize]
     }
 
     pub fn lend(&mut self, switch: Switch, is_on: bool) {
-        self.0[switch as usize] = Some(is_on);
+        self.settings[switch as usize] = Some(is_on);
     }
 
     pub fn end(&mut self, switch: Switch) {
-        self.0[switch as usize] = None;
+        self.settings[switch as usize] = None;
+    }
+
+    pub fn user_chooser_wired_click(&self) -> Option<bool> {
+        self.user_chooser_wired_click
+    }
+
+    pub fn lend_user_chooser_wired_click(&mut self, is_on: bool) {
+        self.user_chooser_wired_click = Some(is_on);
+    }
+
+    pub fn end_user_chooser_wired_click(&mut self) {
+        self.user_chooser_wired_click = None;
     }
 }

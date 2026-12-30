@@ -89,11 +89,16 @@ impl Module<Client> for WiredEnvironment {
                 ctx.state.wired_environment.ui_inputs.clear();
             }
             Event::NotificationToggled { id: NotificationId::WiredClickSettings, stopped } => ctx.state.wired_clicks.ignore(stopped),
-            Event::Selected(Some(Target::Unit(index))) if ctx.state.wired_environment.has_click_user_wired => {
-                ctx.send("WiredClickUser", |w| {
-                    w.int(index);
-                });
+            Event::Selected(Some(Target::Unit(index))) => {
+                let from_user_chooser = std::mem::take(&mut ctx.state.selection_from_user_chooser);
+                let enabled = ctx.state.lent.user_chooser_wired_click().unwrap_or(true);
+                if ctx.state.wired_environment.has_click_user_wired && (!from_user_chooser || enabled) {
+                    ctx.send("WiredClickUser", |w| {
+                        w.int(index);
+                    });
+                }
             }
+            Event::Selected(_) => ctx.state.selection_from_user_chooser = false,
             _ => {}
         }
     }

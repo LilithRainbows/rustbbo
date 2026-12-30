@@ -59,4 +59,28 @@ impl LooksHost for Desk<'_, '_> {
     fn open(&mut self) {
         self.ctx.emit(Event::OpenAvatarEditor);
     }
+
+    fn open_development_editor(&mut self) {
+        self.ctx.emit(Event::OpenAvatarDevelopmentEditor);
+    }
+
+    fn load_development_look(&mut self, look: &Look) {
+        self.ctx.emit(Event::LoadAvatarDevelopmentLook { figure: look.figure.clone(), gender: gender_code(look.gender).to_owned() });
+    }
+
+    fn development_look(&mut self) -> Option<Look> {
+        self.ctx.state.avatar_development_look.clone()
+    }
+
+    fn development_look_save_id(&mut self) -> u64 {
+        self.ctx.state.avatar_development_look_save_id
+    }
+
+    fn development_look_saved_after(&mut self, save_id: u64) -> Option<Look> {
+        if self.ctx.state.avatar_development_look_save_id == save_id { None } else { self.ctx.state.avatar_development_look_saved.clone() }
+    }
+
+    fn development_editor_is_open(&mut self) -> bool {
+        self.ctx.state.avatar_development_editor_open
+    }
 }

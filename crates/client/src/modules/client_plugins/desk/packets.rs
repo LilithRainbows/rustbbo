@@ -1,5 +1,5 @@
 use plugins::api::PacketsHost;
-use plugins::packets::{Outgoing, PacketName};
+use plugins::packets::{Incoming, Outgoing, PacketName};
 
 use super::{Desk, Wish};
 
@@ -12,6 +12,14 @@ impl PacketsHost for Desk<'_, '_> {
             return;
         }
         self.ctx.bus.outbox.send_body(name.name(), body);
+    }
+
+    fn inject(&mut self, name: Incoming, body: &[u8]) {
+        if name.is_fixed() || body.len() > LONGEST {
+            log::warn!("plugin {} cannot inject {name:?}", self.package.about.id);
+            return;
+        }
+        self.ctx.inject(name.name(), body);
     }
 
     fn block(&mut self, name: PacketName) {

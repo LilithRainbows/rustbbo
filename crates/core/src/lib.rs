@@ -94,6 +94,19 @@ mod tests {
     }
 
     #[derive(Default)]
+    struct Injector;
+    impl ModuleDef<App> for Injector {
+        const MANIFEST: Manifest = Manifest::new("injector").deps(&["room"]);
+    }
+    impl Module<App> for Injector {
+        fn event(&mut self, ctx: &mut Ctx<App>, event: &Event) {
+            if *event == Event::Users(1) {
+                ctx.inject("Users", &2i32.to_be_bytes());
+            }
+        }
+    }
+
+    #[derive(Default)]
     struct Guard;
     impl ModuleDef<App> for Guard {
         const MANIFEST: Manifest = Manifest::new("guard").guards();
@@ -157,13 +170,32 @@ mod tests {
         bus.outbox.send("Shout", |w| {
             w.int(2);
         });
-        assert_eq!((bus.messages_since(mark), bus.events_since(mark).len()), (1, 1));
+        bus.injections.push(("Users", vec![1, 2]));
+        assert_eq!((bus.messages_since(mark), bus.injections_since(mark), bus.events_since(mark).len()), (1, 1, 1));
+        assert_eq!(bus.bytes_since(mark), 12);
         bus.rewind(mark);
         bus.rewind(mark);
-        assert_eq!((bus.messages_since(mark), bus.events_since(mark).len()), (0, 0));
+        assert_eq!((bus.messages_since(mark), bus.injections_since(mark), bus.events_since(mark).len()), (0, 0, 0));
+        assert_eq!(bus.bytes_since(mark), 0);
         let mut sent = Vec::new();
         bus.outbox.drain(|name, frame| sent.push((name, frame[FRAME_HEADER..].to_vec())));
         assert_eq!(sent, [("Walk", vec![0, 0, 0, 1])]);
+    }
+
+    #[test]
+    fn injected_packets_are_dispatched_locally_and_counted_for_rewind() {
+        let (mut modules, mut state) = (Modules::<App>::new(), State::default());
+        modules.register::<Base>().register::<Room>().register::<Chat>().register::<Injector>();
+        modules.load(&mut state, "injector").unwrap();
+
+        modules.packet(&mut state, "Users", &1i32.to_be_bytes());
+
+        assert_eq!(state.users, Some(3));
+        assert_eq!(state.log, ["users 1", "users 2"]);
+        assert!(modules.bus.injections.is_empty());
+        let mut sent = Vec::new();
+        modules.bus.outbox.drain(|name, frame| sent.push((name, frame.len())));
+        assert_eq!(sent.len(), 2);
     }
 
     #[derive(Default)]

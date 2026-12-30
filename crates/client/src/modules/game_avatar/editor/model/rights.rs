@@ -4,7 +4,13 @@ use super::{CLUB, Editor, Request, Session, Side, VIP};
 
 impl Editor {
     pub fn club_level(&self) -> i32 {
-        if self.club_member_level != 0 { self.club_member_level } else { self.session_club }
+        if self.config.development {
+            i32::MAX
+        } else if self.club_member_level != 0 {
+            self.club_member_level
+        } else {
+            self.session_club
+        }
     }
 
     pub fn has_nft_outfit(&self) -> bool {
@@ -19,12 +25,18 @@ impl Editor {
             club_items_first: self.config.club_items_first,
             sellable_support: self.config.sellable_support,
             owned_sets: session.owned_sets,
-            development: false,
+            development: self.config.development,
         }
     }
 
     pub fn set_rights(&mut self, session: &Session, club: i32) {
-        self.club_member_level = if club != 0 { VIP } else { 0 };
+        self.club_member_level = if self.config.development {
+            i32::MAX
+        } else if club != 0 {
+            VIP
+        } else {
+            0
+        };
         self.update(session);
     }
 

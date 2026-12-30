@@ -4,7 +4,7 @@ Everything the API has. These pages are written from the code, so they are never
 
 | Page | What it has |
 |---|---|
-| [Calls](reference/calls.md) | 324 calls in 41 areas: what you can ask of the client |
+| [Calls](reference/calls.md) | 333 calls in 42 areas: what you can ask of the client |
 | [Events](reference/events.md) | 127 events: what you can listen to, change and stop |
 | [Places and attributes](reference/places.md) | where a method appears and what goes over a struct or a field |
 | [Windows and drawings](reference/interface.md) | the controls of a window and what is drawn over the room |
@@ -31,7 +31,7 @@ Everything the API has. These pages are written from the code, so they are never
 | [Hotel](reference/calls.md#hotel) | The hotel where the client is. |
 | [Inventory](reference/calls.md#inventory) | What you have. Each part is asked to the hotel the first time you want it: until it arrives the list is empty. |
 | [Keyboard](reference/calls.md#keyboard) | The keyboard. |
-| [Looks](reference/calls.md#looks) | The clothes and the wardrobe. |
+| [Looks](reference/calls.md#looks) | The clothes, the wardrobe and a local development editor. |
 | [Market](reference/calls.md#market) | The marketplace, where players sell to each other. A plugin can look but never buy nor sell. |
 | [Me](reference/calls.md#me) | Your avatar. |
 | [MoodLight](reference/calls.md#moodlight) | The dimmer of the room where you are. It only answers when there is one and you may use it. |
@@ -56,6 +56,7 @@ Everything the API has. These pages are written from the code, so they are never
 | [Web](reference/calls.md#web) | Pages of the internet. Only those of the hosts written in the permission `web` of its `Cargo.toml`, with `https`, and only with the methods and headers it lists there. |
 | [Windows](reference/calls.md#windows) | The windows and the questions. |
 | [Wired](reference/calls.md#wired) | The wired of the room. |
-| [Client](reference/calls.md#client) | The settings of the client. The player keeps theirs, and changing one in its window wins over the plugin. |
+| [Client](reference/calls.md#client) | Client settings and behaviours. Changes the player makes to settings win over plugin overrides. |
+| [WalkBehindUsers](reference/calls.md#walkbehindusers) | A local override for how clicks on users behave. |
 | [FloorEditor](reference/calls.md#flooreditor) | The editor of the floor of the room. `Page::FloorEditor` opens it. |
 | [FriendBar](reference/calls.md#friendbar) | The bar with your friends, at the bottom. Everything goes back to how it was when the plugin stops. |

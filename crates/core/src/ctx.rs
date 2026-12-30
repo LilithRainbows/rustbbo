@@ -49,6 +49,7 @@ pub enum Request {
 pub struct Bus<H: Host> {
     pub(crate) events: Vec<H::Event>,
     pub(crate) requests: Vec<Request>,
+    pub(crate) injections: Vec<(&'static str, Vec<u8>)>,
     pub outbox: Outbox,
     pub time: f64,
     pub guarded: bool,
@@ -56,7 +57,7 @@ pub struct Bus<H: Host> {
 
 impl<H: Host> Default for Bus<H> {
     fn default() -> Self {
-        Self { events: Vec::new(), requests: Vec::new(), outbox: Outbox::default(), time: 0.0, guarded: false }
+        Self { events: Vec::new(), requests: Vec::new(), injections: Vec::new(), outbox: Outbox::default(), time: 0.0, guarded: false }
     }
 }
 
@@ -64,6 +65,7 @@ impl<H: Host> Default for Bus<H> {
 pub struct Mark {
     events: usize,
     messages: usize,
+    injections: usize,
 }
 
 impl<H: Host> Bus<H> {
@@ -72,15 +74,21 @@ impl<H: Host> Bus<H> {
     }
 
     pub fn mark(&self) -> Mark {
-        Mark { events: self.events.len(), messages: self.outbox.messages.len() }
+        Mark { events: self.events.len(), messages: self.outbox.messages.len(), injections: self.injections.len() }
     }
 
     pub fn messages_since(&self, mark: Mark) -> usize {
         self.outbox.messages.len().saturating_sub(mark.messages)
     }
 
+    pub fn injections_since(&self, mark: Mark) -> usize {
+        self.injections.len().saturating_sub(mark.injections)
+    }
+
     pub fn bytes_since(&self, mark: Mark) -> usize {
-        self.outbox.messages.iter().skip(mark.messages).map(|(_, range)| range.len()).sum()
+        let outgoing = self.outbox.messages.iter().skip(mark.messages).map(|(_, range)| range.len()).sum::<usize>();
+        let incoming = self.injections.iter().skip(mark.injections).map(|(_, body)| body.len()).sum::<usize>();
+        outgoing + incoming
     }
 
     pub fn events_since(&self, mark: Mark) -> &[H::Event] {
@@ -90,6 +98,7 @@ impl<H: Host> Bus<H> {
     pub fn rewind(&mut self, mark: Mark) {
         self.events.truncate(mark.events);
         self.outbox.truncate(mark.messages);
+        self.injections.truncate(mark.injections);
     }
 }
 
@@ -105,6 +114,9 @@ impl<H: Host> Ctx<'_, H> {
     }
     pub fn post<M: proto::messages::Outgoing>(&mut self, message: &M) {
         self.bus.outbox.send(M::NAME, |w| message.write(w));
+    }
+    pub fn inject(&mut self, name: &'static str, body: &[u8]) {
+        self.bus.injections.push((name, body.to_vec()));
     }
     pub fn emit(&mut self, event: H::Event) {
         self.bus.events.push(event);

@@ -26,6 +26,7 @@ pub enum Permission {
 #[derive(Debug, Clone, Default)]
 pub struct WiredClicks {
     settings: WiredClickSettings,
+    walk_behind_users: bool,
     ignored: bool,
     hide_at: Option<f64>,
 }
@@ -38,13 +39,17 @@ impl WiredClicks {
     pub fn clickable(&self, target: Target) -> bool {
         self.ignored
             || match target {
-                Target::Unit(_) => self.settings.user_option != CLICK_USER_PASS_THROUGH,
+                Target::Unit(_) => self.walk_behind_users || self.settings.user_option != CLICK_USER_PASS_THROUGH,
                 Target::Furni(_) | Target::WallItem(_) => self.settings.furni_option != CLICK_FURNI_PASS_THROUGH,
             }
     }
 
     pub fn walks_behind_users(&self) -> bool {
-        !self.ignored && self.settings.user_option == CLICK_USER_WALK_BEHIND
+        self.walk_behind_users || (!self.ignored && self.settings.user_option == CLICK_USER_WALK_BEHIND)
+    }
+
+    pub fn set_walk_behind_users(&mut self, is_on: bool) {
+        self.walk_behind_users = is_on;
     }
 
     pub fn receive(&mut self, settings: WiredClickSettings, permission: Permission, now_ms: f64) -> Reaction {
@@ -84,7 +89,8 @@ impl WiredClicks {
     }
 
     pub fn leave_room(&mut self) {
-        *self = Self::default();
+        let walk_behind_users = self.walk_behind_users;
+        *self = Self { walk_behind_users, ..Self::default() };
     }
 }
 
@@ -126,6 +132,22 @@ mod tests {
         assert!(!c.walks_behind_users(), "passing through does not even reach them");
         c.receive(WALK_BEHIND, Permission::Write, 0.0);
         c.leave_room();
+        assert!(!c.walks_behind_users());
+    }
+
+    #[test]
+    fn the_local_walk_behind_override_survives_server_updates_and_restores_the_latest_setting() {
+        let mut c = WiredClicks::default();
+        let furni_clickable = c.clickable(Target::Furni(1));
+        c.set_walk_behind_users(true);
+        assert_eq!(c.clickable(Target::Furni(1)), furni_clickable);
+        c.receive(THROUGH, Permission::None, 0.0);
+        assert!(c.walks_behind_users() && c.clickable(UNIT));
+        c.receive(WALK_BEHIND, Permission::None, 1.0);
+        assert!(c.walks_behind_users() && c.clickable(UNIT));
+        c.set_walk_behind_users(false);
+        assert!(c.walks_behind_users(), "turning off restores the latest hotel setting");
+        c.receive(OFF, Permission::None, 2.0);
         assert!(!c.walks_behind_users());
     }
 
@@ -182,5 +204,15 @@ mod tests {
         c.leave_room();
         assert!(c.clickable(UNIT) && c.clickable(Target::Furni(1)));
         assert_eq!(c.receive(THROUGH, Permission::None, 0.0), shown(Notice::Changed));
+    }
+
+    #[test]
+    fn the_local_override_stays_on_across_room_transitions_until_turned_off() {
+        let mut c = WiredClicks::default();
+        c.set_walk_behind_users(true);
+        c.leave_room();
+        assert!(c.walks_behind_users() && c.clickable(UNIT));
+        c.set_walk_behind_users(false);
+        assert!(!c.walks_behind_users());
     }
 }

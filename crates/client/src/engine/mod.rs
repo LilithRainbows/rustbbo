@@ -23,9 +23,9 @@ use render::{DrawList, Renderer, Timing};
 
 use self::assets::AssetStore;
 use self::keybinds::{Action, Binding, Key, Mods, Press, Shortcut};
-use crate::scene::lighting::{Wishes, projection, turn_on};
-use self::options::{InterfaceScale, Switch, Options, OptionsFile};
+use self::options::{InterfaceScale, Options, OptionsFile, Switch};
 use crate::host::{Access, Event, Frame, Link, Modules, Net, NetCommand, Phase, Screen, Settings, State, ToolbarIcon};
+use crate::scene::lighting::{Wishes, projection, turn_on};
 use crate::windows::editing::{FieldId, FieldMemory};
 use crate::windows::panel::wheel_distance;
 use ui::edit::Selection;
@@ -89,6 +89,11 @@ impl Engine {
             stats: Default::default(),
             hits: Default::default(),
             selected: None,
+            selection_from_user_chooser: false,
+            avatar_development_look: None,
+            avatar_development_look_saved: None,
+            avatar_development_look_save_id: 0,
+            avatar_development_editor_open: false,
             ui: Default::default(),
             me: None,
             furni: Default::default(),

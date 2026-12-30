@@ -1,4 +1,4 @@
-use crate::engine::options::{Switch, Lent};
+use crate::engine::options::{Lent, Switch};
 use crate::host::{Ctx, Event};
 use crate::modules::game_furni::moving::Reach;
 use crate::modules::game_sound::{SoundRequest, VolumeKind};
@@ -8,6 +8,8 @@ pub struct Loans {
     bubble: Option<i32>,
     volumes: [Option<f32>; VolumeKind::ALL.len()],
     settings: Lent,
+    user_chooser_wired_click: Option<bool>,
+    walk_behind_users: Option<bool>,
     height: Option<f64>,
     reach: Reach,
 }
@@ -45,6 +47,23 @@ impl Loans {
         }
     }
 
+    pub fn set_user_chooser_wired_click(&mut self, ctx: &mut Ctx, is_on: bool) {
+        self.user_chooser_wired_click = Some(is_on);
+        ctx.state.lent.lend_user_chooser_wired_click(is_on);
+    }
+
+    pub fn reset_user_chooser_wired_click(&mut self, ctx: &mut Ctx) {
+        if self.user_chooser_wired_click.is_some() {
+            self.user_chooser_wired_click = None;
+            ctx.state.lent.end_user_chooser_wired_click();
+        }
+    }
+
+    pub fn set_walk_behind_users(&mut self, ctx: &mut Ctx, is_on: bool) {
+        self.walk_behind_users = Some(is_on);
+        ctx.state.wired_clicks.set_walk_behind_users(is_on);
+    }
+
     pub fn give_back<'a>(self, ctx: &mut Ctx, others: impl Iterator<Item = &'a Self> + Clone) {
         if self.bubble.is_some() {
             let lent = &mut ctx.state.chat_style.lent;
@@ -70,6 +89,16 @@ impl Loans {
                 Some(is_on) => lent.lend(setting, is_on),
                 None => lent.end(setting),
             }
+        }
+        if self.user_chooser_wired_click.is_some() {
+            match others.clone().filter_map(|other| other.user_chooser_wired_click).last() {
+                Some(is_on) => lent.lend_user_chooser_wired_click(is_on),
+                None => lent.end_user_chooser_wired_click(),
+            }
+        }
+        if self.walk_behind_users.is_some() {
+            let is_on = others.clone().filter_map(|other| other.walk_behind_users).last().unwrap_or(false);
+            ctx.state.wired_clicks.set_walk_behind_users(is_on);
         }
     }
 }
@@ -123,5 +152,35 @@ mod tests {
         ctx.state.chat_style.lent = None;
         first.give_back(ctx, [second].iter());
         assert_eq!((ctx.state.chat_style.lent, ctx.state.chat_style.chosen, ctx.state.chat_style.preferred), (None, None, 3));
+    }
+
+    #[test]
+    fn chooser_click_setting_returns_to_another_plugin_or_the_default() {
+        let mut engine = Engine::new(Default::default(), |_| {});
+        let mut bus = Bus::<Client>::default();
+        let ctx = &mut Ctx { state: &mut engine.state, bus: &mut bus, module: "test" };
+        let (mut first, mut second) = (Loans::default(), Loans::default());
+        first.set_user_chooser_wired_click(ctx, false);
+        second.set_user_chooser_wired_click(ctx, true);
+        assert_eq!(ctx.state.lent.user_chooser_wired_click(), Some(true));
+        second.give_back(ctx, [first].iter());
+        assert_eq!(ctx.state.lent.user_chooser_wired_click(), Some(false));
+        first.give_back(ctx, [].iter());
+        assert_eq!(ctx.state.lent.user_chooser_wired_click(), None);
+    }
+
+    #[test]
+    fn walk_behind_returns_to_another_plugin_or_the_hotel_setting() {
+        let mut engine = Engine::new(Default::default(), |_| {});
+        let mut bus = Bus::<Client>::default();
+        let ctx = &mut Ctx { state: &mut engine.state, bus: &mut bus, module: "test" };
+        let (mut first, mut second) = (Loans::default(), Loans::default());
+        first.set_walk_behind_users(ctx, true);
+        second.set_walk_behind_users(ctx, false);
+        assert!(!ctx.state.wired_clicks.walks_behind_users());
+        second.give_back(ctx, [first].iter());
+        assert!(ctx.state.wired_clicks.walks_behind_users());
+        first.give_back(ctx, [].iter());
+        assert!(!ctx.state.wired_clicks.walks_behind_users());
     }
 }

@@ -24,6 +24,7 @@ const LINK_OPEN: &str = "open";
 #[derive(Default)]
 pub struct AvatarEditor {
     own: Desk,
+    development: Desk,
     furni: Desk,
 }
 
@@ -57,22 +58,27 @@ impl Module<Client> for AvatarEditor {
     fn event(&mut self, ctx: &mut Ctx, event: &Event) {
         match event {
             Event::OpenAvatarEditor => self.own.open(ctx),
+            Event::OpenAvatarDevelopmentEditor => self.development.open_development(ctx),
+            Event::LoadAvatarDevelopmentLook { figure, gender } => self.development.load_development(ctx, figure, gender),
             Event::OpenAvatarEffects => self.own.open_effects(ctx),
             Event::ClientLink(link) if link.split('/').take(2).eq([LINK_ID, LINK_OPEN]) => self.own.open(ctx),
             Event::EditFurniClothes(clothes) => self.furni.open_clothes(ctx, clothes),
             _ => {}
         }
         self.own.event(ctx, event);
+        self.development.event(ctx, event);
         self.furni.event(ctx, event);
     }
 
     fn update(&mut self, ctx: &mut Ctx, dt: f32) {
         self.own.update(ctx, dt);
+        self.development.update(ctx, dt);
         self.furni.update(ctx, dt);
     }
 
     fn draw(&mut self, ctx: &mut Ctx, frame: &mut Frame) {
         self.own.draw(ctx, frame);
+        self.development.draw(ctx, frame);
         self.furni.draw(ctx, frame);
     }
 }

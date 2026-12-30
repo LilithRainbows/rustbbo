@@ -43,7 +43,8 @@ fn engine(click_user_wired: bool) -> Engine {
         w.str("M").int(0).int(0).str("").str("").int(0).bool(false).str("").str("").int(0).int(-1).int(0);
     });
     feed(&mut engine, "WiredEnvironment", |w| {
-        Environment { has_click_user_wired: click_user_wired, enabled_achievements: vec!["ACH_Test1".into()], ..Environment::default() }.write(w);
+        Environment { has_click_user_wired: click_user_wired, enabled_achievements: vec!["ACH_Test1".into()], ..Environment::default() }
+            .write(w);
     });
     sent(&mut engine);
     engine
@@ -53,6 +54,19 @@ fn engine(click_user_wired: bool) -> Engine {
 fn click_user_wired_replaces_look_to_with_a_wired_click() {
     let mut engine = engine(true);
     assert_eq!(engine.state.wired_environment.enabled_achievements, ["ACH_Test1"]);
+    engine.modules.emit(&mut engine.state, Event::Selected(Some(Target::Unit(INDEX))));
+    assert_eq!(sent(&mut engine), ["WiredClickUser"]);
+}
+
+#[test]
+fn the_user_chooser_can_suppress_only_its_wired_click() {
+    let mut engine = engine(true);
+    engine.state.lent.lend_user_chooser_wired_click(false);
+    engine.state.selection_from_user_chooser = true;
+    engine.modules.emit(&mut engine.state, Event::Selected(Some(Target::Unit(INDEX))));
+    assert!(sent(&mut engine).is_empty());
+    assert!(!engine.state.selection_from_user_chooser);
+
     engine.modules.emit(&mut engine.state, Event::Selected(Some(Target::Unit(INDEX))));
     assert_eq!(sent(&mut engine), ["WiredClickUser"]);
 }

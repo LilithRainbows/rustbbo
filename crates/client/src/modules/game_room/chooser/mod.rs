@@ -60,6 +60,7 @@ fn now(ctx: &Ctx) -> f64 {
 
 fn choose(ctx: &mut Ctx, target: Target) {
     select(ctx, target);
+    ctx.state.selection_from_user_chooser = matches!(target, Target::Unit(_));
     ctx.state.chooser.chosen = Some(target).filter(|target| !matches!(target, Target::Unit(_)) && exists(ctx.state, *target));
 }
 
@@ -267,5 +268,15 @@ mod tests {
         assert!(!enter(&mut chooser, &mut ctx));
         chooser.reopen_users = true;
         assert!(enter(&mut chooser, &mut ctx));
+    }
+
+    #[test]
+    fn choosing_a_unit_marks_only_that_selection_as_from_the_user_chooser() {
+        let mut engine = Engine::new(Default::default(), |_| {});
+        let mut ctx = Ctx { state: &mut engine.state, bus: &mut engine.modules.bus, module: NAME };
+        choose(&mut ctx, Target::Unit(4));
+        assert!(ctx.state.selection_from_user_chooser);
+        choose(&mut ctx, Target::Furni(5));
+        assert!(!ctx.state.selection_from_user_chooser);
     }
 }

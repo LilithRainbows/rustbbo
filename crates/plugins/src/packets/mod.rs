@@ -101,6 +101,12 @@ impl From<Outgoing> for PacketName {
 }
 
 impl Incoming {
+    /// Delivers a local incoming message to the client: `Incoming::WiredClickSettings.inject((1, 0))`.
+    #[track_caller]
+    pub fn inject(self, fields: impl Write) {
+        Packets.inject(self, &fields::bytes_of(&fields));
+    }
+
     /// The client stops hearing it while the plugin runs.
     #[track_caller]
     pub fn block(self) {
