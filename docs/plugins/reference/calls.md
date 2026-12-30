@@ -248,13 +248,9 @@ The clothes, the wardrobe and a local development editor.
 | `Looks.ask_wardrobe()` | Asks the hotel for the looks saved in your wardrobe. They arrive later at the event `wardrobe`. | [look](permissions.md#look) |
 | `Looks.save(place: u32, look: &Look)` | Saves a look in a place of your wardrobe, from 1 to 10. | [look](permissions.md#look) |
 | `Looks.open()` | Opens the window to change your look. |  |
-| `Looks.open_development_editor()` | Opens a separate editor that exposes every wearable item without membership checks. |  |
-| `Looks.load_development_look(look: &Look)` | Loads a look in the development editor without changing your avatar in the hotel. |  |
+| `Looks.open_development_editor(look: &Look)` | Opens a separate editor with a look, exposing every wearable item without membership checks. |  |
 | `Looks.development_look() -> Option<Look>` | The look currently selected in the development editor, or its last selection after closing. |  |
-| `Looks.development_look_save_id() -> u64` | The number of times the development editor has saved a look since the client started. |  |
-| `Looks.development_look_saved_after(save_id: u64) -> Option<Look>` | The latest look saved after `save_id`, without consuming the result. | [look](permissions.md#look) |
 | `Looks.development_editor_is_open() -> bool` | Whether the development editor is open. |  |
-| `Looks.open_development_editor_with_look(look: &Look)` | Opens the development editor with a look, without changing your avatar in the hotel. |  |
 
 ## Market
 

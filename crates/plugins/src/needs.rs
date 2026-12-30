@@ -105,7 +105,6 @@ pub const NEEDS: &[(&str, &str, &[Permission])] = &[
     ("Inventory", "stop_placing", &[Permission::UseInventory]),
     ("Inventory", "wear_badges", &[Permission::UseInventory]),
     ("Looks", "ask_wardrobe", &[Permission::Look]),
-    ("Looks", "development_look_saved_after", &[Permission::Look]),
     ("Looks", "save", &[Permission::Look]),
     ("Market", "ask", &[Permission::Shop]),
     ("Market", "ask_prices", &[Permission::Shop]),

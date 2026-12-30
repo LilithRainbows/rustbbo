@@ -935,9 +935,9 @@ The reference has no plugins, so everything about them is ours (`docs/plugins.md
 
 ### The Avatar Development Editor
 
-- **Here**: a plugin can open an independent editor with HC clothing and colours available without membership, open it with a look, and read the selected look. The wardrobe, collectible looks, effects and featured looks are hidden. Saving closes the editor without sending the look to the hotel, and the `development_look_saved` event reports the saved figure and gender.
+- **Here**: a plugin can open an independent editor with a look, with HC clothing and colours available without membership, and read the selected look. The wardrobe, collectible looks, effects and featured looks are hidden. Saving closes the editor without sending the look to the hotel, and the `development_look_saved` event reports the saved figure and gender.
 - **Reference**: it has only the regular avatar editor, whose save changes the avatar in the hotel.
-- **Code**: `Looks.open_development_editor_with_look`, `Looks.open_development_editor`, `Looks.load_development_look`, `Looks.development_look`, `Looks.development_look_save_id`, `Looks.development_look_saved_after`, `Looks.development_editor_is_open`, `game_avatar::editor`.
+- **Code**: `Looks.open_development_editor`, `Looks.development_look`, `Looks.development_editor_is_open`, `development_look_saved`, `game_avatar::editor`.
 
 ## What the hotel is told
 

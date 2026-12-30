@@ -75,10 +75,7 @@ pub fn opened_by(event: &Event) -> Option<Page> {
         | Event::NavigatorSearchFilter { .. } => Page::Navigator,
         Event::FriendList(FriendListAction::Toggle | FriendListAction::OpenSearch) => Page::Friends,
         Event::Messenger(MessengerAction::Toggle | MessengerAction::Start(_)) => Page::Messages,
-        Event::OpenAvatarEditor
-        | Event::OpenAvatarDevelopmentEditor
-        | Event::OpenAvatarDevelopmentEditorWithLook { .. }
-        | Event::OpenAvatarEffects => Page::LookEditor,
+        Event::OpenAvatarEditor | Event::OpenAvatarDevelopmentEditor { .. } | Event::OpenAvatarEffects => Page::LookEditor,
         Event::Progression(ProgressionItem::Achievements) | Event::ShowAchievements { .. } => Page::Achievements,
         Event::Progression(ProgressionItem::Quests) => Page::Quests,
         Event::Progression(ProgressionItem::DailyTasks) => Page::DailyTasks,

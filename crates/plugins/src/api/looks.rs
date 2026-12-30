@@ -21,25 +21,12 @@ pub trait LooksHost {
     /// Opens the window to change your look.
     fn open(&mut self);
 
-    /// Opens a separate editor that exposes every wearable item without membership checks.
-    fn open_development_editor(&mut self);
-
-    /// Loads a look in the development editor without changing your avatar in the hotel.
-    fn load_development_look(&mut self, look: &Look);
+    /// Opens a separate editor with a look, exposing every wearable item without membership checks.
+    fn open_development_editor(&mut self, look: &Look);
 
     /// The look currently selected in the development editor, or its last selection after closing.
     fn development_look(&mut self) -> Option<Look>;
 
-    /// The number of times the development editor has saved a look since the client started.
-    fn development_look_save_id(&mut self) -> u64;
-
-    /// The latest look saved after `save_id`, without consuming the result.
-    #[needs(Look)]
-    fn development_look_saved_after(&mut self, save_id: u64) -> Option<Look>;
-
     /// Whether the development editor is open.
     fn development_editor_is_open(&mut self) -> bool;
-
-    /// Opens the development editor with a look, without changing your avatar in the hotel.
-    fn open_development_editor_with_look(&mut self, look: &Look);
 }

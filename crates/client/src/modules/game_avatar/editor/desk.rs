@@ -291,8 +291,6 @@ impl Desk {
                 if editor.save_enabled {
                     if purpose == Purpose::AvatarDevelopment {
                         let look = development_look(editor);
-                        ctx.state.avatar_development_look_saved = Some(look.clone());
-                        ctx.state.avatar_development_look_save_id = ctx.state.avatar_development_look_save_id.wrapping_add(1);
                         ctx.state.avatar_development_look = Some(look.clone());
                         ctx.emit(Event::AvatarDevelopmentLookSaved { figure: look.figure, gender: look.gender });
                         editor.close();

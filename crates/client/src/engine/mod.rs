@@ -91,8 +91,6 @@ impl Engine {
             selected: None,
             selection_from_user_chooser: false,
             avatar_development_look: None,
-            avatar_development_look_saved: None,
-            avatar_development_look_save_id: 0,
             avatar_development_editor_open: false,
             ui: Default::default(),
             me: None,

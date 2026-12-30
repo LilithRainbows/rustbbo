@@ -44,8 +44,6 @@ pub struct State {
     pub selected: Option<Target>,
     pub selection_from_user_chooser: bool,
     pub avatar_development_look: Option<plugins::objects::Look>,
-    pub avatar_development_look_saved: Option<plugins::objects::Look>,
-    pub avatar_development_look_save_id: u64,
     pub avatar_development_editor_open: bool,
     pub ui: ui::window::Frame,
     pub me: Option<Me>,
