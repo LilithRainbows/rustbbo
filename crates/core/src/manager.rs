@@ -298,7 +298,14 @@ impl<H: Host> Modules<H> {
         if !self.admitted(state, |guard, ctx| guard.admits_packet(ctx, name, &mut body)) {
             return;
         }
-        let body = body.as_ref();
+        self.dispatch_packet_to_modules(state, name, body.as_ref());
+    }
+
+    fn dispatch_injected_packet(&mut self, state: &mut H::State, name: &str, body: &[u8]) {
+        self.dispatch_packet_to_modules(state, name, body);
+    }
+
+    fn dispatch_packet_to_modules(&mut self, state: &mut H::State, name: &str, body: &[u8]) {
         let Some(targets) = self.routes.get(name) else {
             if !self.unrouted.contains(name) {
                 self.unrouted.insert(name.to_owned());
@@ -394,7 +401,7 @@ impl<H: Host> Modules<H> {
                 }
             }
             for (name, body) in std::mem::take(&mut self.bus.injections) {
-                self.dispatch_packet(state, name, &body);
+                self.dispatch_injected_packet(state, name, &body);
             }
         }
         log::warn!("events kept emitting more events; dropped the rest");

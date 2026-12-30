@@ -17,6 +17,25 @@ pub trait PointerHost {
     /// Clicks a tile, like you would. `tile.click()` does the same.
     #[needs(Click)]
     fn click_tile(&mut self, tile: Tile);
+
+    /// Enables walk-behind clicks on users while keeping them selectable for their infostand.
+    #[while_drawing]
+    fn turn_on_walk_behind_users(&mut self);
+
+    /// Restores the room's click behaviour for users.
+    #[while_drawing]
+    fn turn_off_walk_behind_users(&mut self);
+
+    /// Whether selecting a user in the User Chooser sends the click-user wired interaction.
+    fn user_chooser_wired_click(&mut self) -> bool;
+
+    /// Changes whether selecting a user in the User Chooser sends the click-user wired interaction.
+    #[while_drawing]
+    fn set_user_chooser_wired_click(&mut self, is_on: bool);
+
+    /// Restores the default User Chooser click behaviour.
+    #[while_drawing]
+    fn reset_user_chooser_wired_click(&mut self);
 }
 
 impl Tile {

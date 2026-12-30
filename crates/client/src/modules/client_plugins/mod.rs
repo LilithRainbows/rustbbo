@@ -326,6 +326,9 @@ impl Module<Client> for Plugins {
 
     fn event(&mut self, ctx: &mut Ctx, event: &Event) {
         match event {
+            Event::AvatarDevelopmentLookSaved { figure, gender } => {
+                self.tell(ctx, plugins::events::DevelopmentLookSaved { figure: figure.clone(), gender: *gender }.into());
+            }
             Event::Confirmed(ConfirmAction::VisitPage) => {
                 if let Some((address, _)) = self.visit.take().filter(|(_, ready)| ctx.time() >= *ready) {
                     browser::open(&address);

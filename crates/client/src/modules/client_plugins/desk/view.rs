@@ -59,6 +59,26 @@ impl PointerHost for Desk<'_, '_> {
             self.ctx.emit(Event::Touch(Touched::Tile(tile.x, tile.y)));
         }
     }
+
+    fn turn_on_walk_behind_users(&mut self) {
+        self.kept.loans.set_walk_behind_users(self.ctx, true);
+    }
+
+    fn turn_off_walk_behind_users(&mut self) {
+        self.kept.loans.set_walk_behind_users(self.ctx, false);
+    }
+
+    fn user_chooser_wired_click(&mut self) -> bool {
+        self.ctx.state.lent.user_chooser_wired_click().unwrap_or(true)
+    }
+
+    fn set_user_chooser_wired_click(&mut self, is_on: bool) {
+        self.kept.loans.set_user_chooser_wired_click(self.ctx, is_on);
+    }
+
+    fn reset_user_chooser_wired_click(&mut self) {
+        self.kept.loans.reset_user_chooser_wired_click(self.ctx);
+    }
 }
 
 impl KeyboardHost for Desk<'_, '_> {

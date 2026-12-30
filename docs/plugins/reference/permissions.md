@@ -36,9 +36,9 @@ Events: [enter_room](events.md#enter_room).
 
 Change your look, motto, dance, gestures and home room.
 
-Calls: [`Looks.ask_wardrobe`](calls.md#looks), [`Looks.save`](calls.md#looks), [`Me.wear`](calls.md#me), [`Me.change_motto`](calls.md#me), [`Me.dance`](calls.md#me), [`Me.express`](calls.md#me), [`Me.hold_sign`](calls.md#me), [`Me.rest`](calls.md#me), [`Me.change_home_room`](calls.md#me), [`Me.drop_hand_item`](calls.md#me), [`Me.use_effect`](calls.md#me).
+Calls: [`Looks.ask_wardrobe`](calls.md#looks), [`Looks.save`](calls.md#looks), [`Looks.development_look_saved_after`](calls.md#looks), [`Me.wear`](calls.md#me), [`Me.change_motto`](calls.md#me), [`Me.dance`](calls.md#me), [`Me.express`](calls.md#me), [`Me.hold_sign`](calls.md#me), [`Me.rest`](calls.md#me), [`Me.change_home_room`](calls.md#me), [`Me.drop_hand_item`](calls.md#me), [`Me.use_effect`](calls.md#me).
 
-Events: [wear](events.md#wear), [wardrobe](events.md#wardrobe).
+Events: [wear](events.md#wear), [wardrobe](events.md#wardrobe), [development_look_saved](events.md#development_look_saved).
 
 ## speak
 

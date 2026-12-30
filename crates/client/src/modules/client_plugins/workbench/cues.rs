@@ -126,6 +126,7 @@ pub fn source(kind: EventKind) -> Source {
         EventKind::WordsClicked => Player("click on the words the plugin chose in a text"),
         EventKind::FriendBarClicked => Player("click a tab that the plugin added to the friend bar"),
         EventKind::SongStarted => Player("turn a jukebox on"),
+        EventKind::DevelopmentLookSaved => Player("save a look in the development editor"),
     }
 }
 

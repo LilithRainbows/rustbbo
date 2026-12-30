@@ -18,6 +18,8 @@ Every method you can write in `#[events] impl Events for …`. With `&mut` it ha
 
 **Groups**: [my_groups](#my_groups), [group](#group), [group_members](#group_members), [forum_opened](#forum_opened)
 
+**Looks**: [development_look_saved](#development_look_saved)
+
 **Market**: [shop_pages](#shop_pages), [shop_offers](#shop_offers), [market_found](#market_found), [market_prices](#market_prices), [market_sales](#market_sales)
 
 **Mood_light**: [moods](#moods)
@@ -667,6 +669,21 @@ The forum of a group has been opened.
 | Field | What it is |
 |---|---|
 | `group: i32` | The number of the group. |
+
+## Looks events
+
+### development_look_saved
+
+```
+fn development_look_saved(&mut self, saved: &DevelopmentLookSaved)
+```
+
+You saved a look in the local development editor; it was not sent to the hotel. Permission: [look](permissions.md#look).
+
+| Field | What it is |
+|---|---|
+| `figure: String` | The saved figure. |
+| `gender: Gender` | The saved gender. |
 
 ## Market events
 

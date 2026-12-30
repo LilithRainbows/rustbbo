@@ -39,4 +39,7 @@ pub trait LooksHost {
 
     /// Whether the development editor is open.
     fn development_editor_is_open(&mut self) -> bool;
+
+    /// Opens the development editor with a look, without changing your avatar in the hotel.
+    fn open_development_editor_with_look(&mut self, look: &Look);
 }

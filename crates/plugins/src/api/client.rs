@@ -17,8 +17,6 @@ choices! {
         FollowAvatar,
         /// The clicks on a user reach what is behind them.
         ClickThroughAvatars,
-        /// Selecting a user in the User Chooser sends the click-user wired interaction.
-        UserChooserWiredClick,
     }
 }
 

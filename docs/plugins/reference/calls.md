@@ -254,6 +254,7 @@ The clothes, the wardrobe and a local development editor.
 | `Looks.development_look_save_id() -> u64` | The number of times the development editor has saved a look since the client started. |  |
 | `Looks.development_look_saved_after(save_id: u64) -> Option<Look>` | The latest look saved after `save_id`, without consuming the result. | [look](permissions.md#look) |
 | `Looks.development_editor_is_open() -> bool` | Whether the development editor is open. |  |
+| `Looks.open_development_editor_with_look(look: &Look)` | Opens the development editor with a look, without changing your avatar in the hotel. |  |
 
 ## Market
 
@@ -344,7 +345,7 @@ The messages between the client and the hotel. Use it only for what the rest of 
 | `Packets.send(name: Outgoing, body: &[u8])` | Sends a message, already written. `Outgoing::LookTo.send((4, 7))` is easier. | [packets](permissions.md#packets) |
 | `Packets.block(name: PacketName)` | Stops a message while the plugin runs. `Incoming::PromoArticles.block()` does the same. | [packets](permissions.md#packets) |
 | `Packets.unblock(name: PacketName)` | Lets it through again. | [packets](permissions.md#packets) |
-| `Packets.inject(name: Incoming, body: &[u8])` | Delivers a message to the client as if it had arrived from the hotel; it is not sent to the hotel. | [packets](permissions.md#packets) |
+| `Packets.inject(name: Incoming, body: &[u8])` | Delivers a message to client modules as if it had arrived from the hotel, without sending it to the hotel or back through plugin packet interceptors. | [packets](permissions.md#packets) |
 
 ## Pets
 
@@ -367,6 +368,11 @@ The pointer of the mouse.
 | `Pointer.tile() -> Option<Tile>` | The tile under it, when it is over the floor. |  |
 | `Pointer.held() -> Held` | The keys that are held now: Ctrl, Alt and Shift. |  |
 | `Pointer.click_tile(tile: impl Into<Tile>)` | Clicks a tile, like you would. `tile.click()` does the same. | [click](permissions.md#click) |
+| `Pointer.turn_on_walk_behind_users()` | Enables walk-behind clicks on users while keeping them selectable for their infostand. |  |
+| `Pointer.turn_off_walk_behind_users()` | Restores the room's click behaviour for users. |  |
+| `Pointer.user_chooser_wired_click() -> bool` | Whether selecting a user in the User Chooser sends the click-user wired interaction. |  |
+| `Pointer.set_user_chooser_wired_click(is_on: bool)` | Changes whether selecting a user in the User Chooser sends the click-user wired interaction. |  |
+| `Pointer.reset_user_chooser_wired_click()` | Restores the default User Chooser click behaviour. |  |
 
 ## Progress
 
@@ -620,15 +626,6 @@ Client settings and behaviours. Changes the player makes to settings win over pl
 | `Client.is_on(setting: ClientSetting) -> bool` | Whether a setting is on now. `ClientSetting::FollowAvatar.is_on()` does the same. |  |
 | `Client.set(setting: ClientSetting, is_on: bool)` | Changes a setting while the plugin runs. `ClientSetting::FollowAvatar.turn_off()` does the same. |  |
 | `Client.reset(setting: ClientSetting)` | Leaves a setting as the player has it. `ClientSetting::FollowAvatar.reset()` does the same. |  |
-
-## WalkBehindUsers
-
-Uses the local walk-behind behaviour for users. It does not change the room's furni click setting or send a wired packet. While active, including across room changes, server click-setting updates are remembered but do not replace the behaviour; turning it off restores the latest setting received from the hotel. The override ends when the plugin stops.
-
-| Call | What it does | Permission |
-|---|---|---|
-| `WalkBehindUsers.turn_on()` | Enables walk-behind clicks on users, while keeping them selectable for their infostand. |  |
-| `WalkBehindUsers.turn_off()` | Disables the local override and restores the latest user click setting received from the hotel. |  |
 
 ## FloorEditor
 

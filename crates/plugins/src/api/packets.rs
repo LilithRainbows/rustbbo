@@ -17,7 +17,8 @@ pub trait PacketsHost {
     #[while_drawing]
     fn unblock(&mut self, name: PacketName);
 
-    /// Delivers a message to the client as if it had arrived from the hotel; it is not sent to the hotel.
+    /// Delivers a message to client modules as if it had arrived from the hotel, without sending it to the hotel or back through
+    /// plugin packet interceptors.
     #[needs(Packets)]
     fn inject(&mut self, name: Incoming, body: &[u8]);
 }

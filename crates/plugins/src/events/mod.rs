@@ -7,6 +7,7 @@ mod collectibles;
 mod friends;
 mod furni;
 mod groups;
+mod looks;
 mod market;
 mod mood_light;
 mod movement;
@@ -40,6 +41,7 @@ pub use self::collectibles::Collections;
 pub use self::friends::{FriendBarClick, Invitation, PrivateMessage};
 pub use self::furni::{FurniAdded, FurniChanged, FurniMoved, FurniRemoved, MoveFurni, PickUpFurni, PlaceFurni, UseFurni};
 pub use self::groups::{ForumOpened, Group, GroupMember, GroupMembers, MyGroups};
+pub use self::looks::DevelopmentLookSaved;
 pub use self::market::{MarketFound, MarketPrices, MarketSales, ShopOffers, ShopPages};
 pub use self::mood_light::Moods;
 pub use self::movement::{Moved, Posed, UserArrived, UserMoved};
@@ -563,4 +565,8 @@ pub trait Events: OnlyOneEventsForEachStruct {
     /// You clicked a tab that the plugin added with `FriendBar.arrange(…)`. Nothing changes by itself: arrange the bar again, open a
     /// window or do what the tab is for.
     fn friend_bar_clicked(&mut self, click: &FriendBarClick) {}
+
+    /// You saved a look in the local development editor; it was not sent to the hotel.
+    #[needs(Look)]
+    fn development_look_saved(&mut self, saved: &DevelopmentLookSaved) {}
 }

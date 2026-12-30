@@ -64,6 +64,11 @@ impl LooksHost for Desk<'_, '_> {
         self.ctx.emit(Event::OpenAvatarDevelopmentEditor);
     }
 
+    fn open_development_editor_with_look(&mut self, look: &Look) {
+        self.ctx
+            .emit(Event::OpenAvatarDevelopmentEditorWithLook { figure: look.figure.clone(), gender: gender_code(look.gender).to_owned() });
+    }
+
     fn load_development_look(&mut self, look: &Look) {
         self.ctx.emit(Event::LoadAvatarDevelopmentLook { figure: look.figure.clone(), gender: gender_code(look.gender).to_owned() });
     }

@@ -19,6 +19,7 @@ mod tests {
     struct State {
         log: Vec<String>,
         users: Option<u32>,
+        packet_guards: u32,
         shows_only: Option<&'static str>,
     }
 
@@ -120,7 +121,12 @@ mod tests {
             *n *= 10;
             *n < 100
         }
-        fn admits_packet(&mut self, _: &mut Ctx<App>, name: &str, body: &mut Cow<[u8]>) -> bool {
+        fn admits_packet(&mut self, ctx: &mut Ctx<App>, name: &str, body: &mut Cow<[u8]>) -> bool {
+            if name == "Users" && body.as_ref() == 10i32.to_be_bytes() {
+                ctx.state.packet_guards += 1;
+                ctx.inject("Users", body.as_ref());
+                return false;
+            }
             if body.as_ref() == 7i32.to_be_bytes() {
                 *body = Cow::Owned(8i32.to_be_bytes().to_vec());
             }
@@ -157,6 +163,19 @@ mod tests {
         modules.bus.guarded = false;
         modules.emit(&mut state, Event::Users(30));
         assert_eq!(state.log.last().map(String::as_str), Some("users 30"));
+    }
+
+    #[test]
+    fn a_packet_injected_by_a_guard_goes_straight_to_client_modules() {
+        let (mut modules, mut state) = (Modules::<App>::new(), State::default());
+        modules.register::<Base>().register::<Room>().register::<Guard>();
+        modules.load(&mut state, "room").unwrap();
+        modules.load(&mut state, "guard").unwrap();
+
+        modules.packet(&mut state, "Users", &10i32.to_be_bytes());
+
+        assert_eq!(state.users, Some(10));
+        assert_eq!(state.packet_guards, 1);
     }
 
     #[test]

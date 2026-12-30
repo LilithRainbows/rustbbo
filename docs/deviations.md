@@ -68,13 +68,13 @@ To add one, write its entry in the area it belongs to, in the same commit as the
 
 ### Clicking a user and walking behind them
 
-- **Here**: with the room's wired click option, or a plugin calling `WalkBehindUsers.turn_on()`, a click selects the user, opens
-  their information and walks to the tile behind, without their menu, and their name does not appear under the pointer. The plugin
-  override affects users only; server updates are remembered and `turn_off()` restores the latest one without changing the furni
-  click setting or showing a wired notification.
+- **Here**: with the room's wired click option, or a plugin calling `Pointer.turn_on_walk_behind_users()`, a click selects the
+  user, opens their information and walks to the tile behind, without their menu, and their name does not appear under the pointer.
+  The plugin override affects users only; server updates are remembered and `Pointer.turn_off_walk_behind_users()` restores the
+  latest one without changing the furni click setting or showing a wired notification.
 - **Reference**: it calls the wired option game mode (`HabboUserDefinedRoomEvents.isGameMode`) and nothing reads it, so the click
   is as always. There is no plugin API.
-- **Code**: `wired::clicks`, `State::is_playing_game`, `WalkBehindUsers`.
+- **Code**: `wired::clicks`, `State::is_playing_game`, `Pointer`.
 
 ### The values of a highlighted variable
 
@@ -926,15 +926,18 @@ The reference has no plugins, so everything about them is ours (`docs/plugins.md
 
 ### A plugin controls the User Chooser's wired click
 
-- **Here**: `ClientSetting::UserChooserWiredClick` lets a plugin enable or suppress the `WiredClickUser` sent by selecting a user from the User Chooser. Selections from elsewhere are not affected, and the default remains enabled. The value goes back when the plugin stops.
+- **Here**: `Pointer.user_chooser_wired_click()`, `Pointer.set_user_chooser_wired_click(is_on)` and
+  `Pointer.reset_user_chooser_wired_click()` let a plugin inspect, change or restore the `WiredClickUser` sent by selecting a
+  user from the User Chooser. Selections from elsewhere are not affected, and the default remains enabled. The value goes back
+  when the plugin stops.
 - **Reference**: selecting a user sends `WiredClickUser`; it has no separate control for the User Chooser.
-- **Code**: `ClientSetting::UserChooserWiredClick`, `game_wired::environment`.
+- **Code**: `Pointer`, `game_wired::environment`.
 
 ### The Avatar Development Editor
 
-- **Here**: a plugin can open an independent editor with HC clothing and colours available without membership, load a figure and gender, and read the selected look. The wardrobe, collectible looks, effects and featured looks are hidden. Saving closes the editor without sending the look to the hotel.
+- **Here**: a plugin can open an independent editor with HC clothing and colours available without membership, open it with a look, and read the selected look. The wardrobe, collectible looks, effects and featured looks are hidden. Saving closes the editor without sending the look to the hotel, and the `development_look_saved` event reports the saved figure and gender.
 - **Reference**: it has only the regular avatar editor, whose save changes the avatar in the hotel.
-- **Code**: `Looks.open_development_editor`, `Looks.load_development_look`, `Looks.development_look`, `Looks.development_look_save_id`, `Looks.development_look_saved_after`, `Looks.development_editor_is_open`, `game_avatar::editor`.
+- **Code**: `Looks.open_development_editor_with_look`, `Looks.open_development_editor`, `Looks.load_development_look`, `Looks.development_look`, `Looks.development_look_save_id`, `Looks.development_look_saved_after`, `Looks.development_editor_is_open`, `game_avatar::editor`.
 
 ## What the hotel is told
 

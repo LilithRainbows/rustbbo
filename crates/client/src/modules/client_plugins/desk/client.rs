@@ -1,4 +1,4 @@
-use plugins::api::{ClientHost, ClientSetting, WalkBehindUsersHost};
+use plugins::api::{ClientHost, ClientSetting};
 
 use super::Desk;
 use crate::engine::options::Switch;
@@ -19,43 +19,19 @@ fn switch_of(setting: ClientSetting) -> Option<Switch> {
 
 impl ClientHost for Desk<'_, '_> {
     fn is_on(&mut self, setting: ClientSetting) -> bool {
-        if setting == ClientSetting::UserChooserWiredClick {
-            self.ctx.state.lent.user_chooser_wired_click().unwrap_or(true)
-        } else {
-            switch_of(setting).is_some_and(|switch| self.ctx.state.is_on(switch))
-        }
+        switch_of(setting).is_some_and(|switch| self.ctx.state.is_on(switch))
     }
 
     fn set(&mut self, setting: ClientSetting, is_on: bool) {
-        match setting {
-            ClientSetting::UserChooserWiredClick => self.kept.loans.set_user_chooser_wired_click(self.ctx, is_on),
-            setting => {
-                if let Some(switch) = switch_of(setting) {
-                    self.kept.loans.set(self.ctx, switch, is_on);
-                }
-            }
+        if let Some(switch) = switch_of(setting) {
+            self.kept.loans.set(self.ctx, switch, is_on);
         }
     }
 
     fn reset(&mut self, setting: ClientSetting) {
-        match setting {
-            ClientSetting::UserChooserWiredClick => self.kept.loans.reset_user_chooser_wired_click(self.ctx),
-            setting => {
-                if let Some(switch) = switch_of(setting) {
-                    self.kept.loans.reset(self.ctx, switch);
-                }
-            }
+        if let Some(switch) = switch_of(setting) {
+            self.kept.loans.reset(self.ctx, switch);
         }
-    }
-}
-
-impl WalkBehindUsersHost for Desk<'_, '_> {
-    fn turn_on(&mut self) {
-        self.kept.loans.set_walk_behind_users(self.ctx, true);
-    }
-
-    fn turn_off(&mut self) {
-        self.kept.loans.set_walk_behind_users(self.ctx, false);
     }
 }
 
@@ -71,6 +47,6 @@ mod tests {
         let wanted: Vec<Switch> = Switch::ALL.into_iter().filter(|switch| !ONLY_THE_PLAYER.contains(switch)).collect();
         let separate: Vec<ClientSetting> = ClientSetting::ALL.iter().copied().filter(|&setting| switch_of(setting).is_none()).collect();
         assert_eq!(known, wanted);
-        assert_eq!(separate, [ClientSetting::UserChooserWiredClick]);
+        assert!(separate.is_empty());
     }
 }

@@ -4,8 +4,8 @@ Everything the API has. These pages are written from the code, so they are never
 
 | Page | What it has |
 |---|---|
-| [Calls](reference/calls.md) | 339 calls in 42 areas: what you can ask of the client |
-| [Events](reference/events.md) | 127 events: what you can listen to, change and stop |
+| [Calls](reference/calls.md) | 343 calls in 41 areas: what you can ask of the client |
+| [Events](reference/events.md) | 128 events: what you can listen to, change and stop |
 | [Places and attributes](reference/places.md) | where a method appears and what goes over a struct or a field |
 | [Windows and drawings](reference/interface.md) | the controls of a window and what is drawn over the room |
 | [Things](reference/things.md) | users, furni, rooms, looks…: their fields and what can be done with them |
@@ -57,6 +57,5 @@ Everything the API has. These pages are written from the code, so they are never
 | [Windows](reference/calls.md#windows) | The windows and the questions. |
 | [Wired](reference/calls.md#wired) | The wired of the room. |
 | [Client](reference/calls.md#client) | Client settings and behaviours. Changes the player makes to settings win over plugin overrides. |
-| [WalkBehindUsers](reference/calls.md#walkbehindusers) | A local override for how clicks on users behave. |
 | [FloorEditor](reference/calls.md#flooreditor) | The editor of the floor of the room. `Page::FloorEditor` opens it. |
 | [FriendBar](reference/calls.md#friendbar) | The bar with your friends, at the bottom. Everything goes back to how it was when the plugin stops. |

@@ -173,7 +173,6 @@ A behaviour of the client that a plugin can change while it runs.
 | `ClientSetting::TranslateSent` | With the translator on, what you say is translated. |
 | `ClientSetting::FollowAvatar` | The camera stays on you as you walk. |
 | `ClientSetting::ClickThroughAvatars` | The clicks on a user reach what is behind them. |
-| `ClientSetting::UserChooserWiredClick` | Selecting a user in the User Chooser sends the click-user wired interaction. |
 
 ## Club
 

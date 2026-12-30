@@ -59,6 +59,7 @@ impl Module<Client> for AvatarEditor {
         match event {
             Event::OpenAvatarEditor => self.own.open(ctx),
             Event::OpenAvatarDevelopmentEditor => self.development.open_development(ctx),
+            Event::OpenAvatarDevelopmentEditorWithLook { figure, gender } => self.development.load_development(ctx, figure, gender),
             Event::LoadAvatarDevelopmentLook { figure, gender } => self.development.load_development(ctx, figure, gender),
             Event::OpenAvatarEffects => self.own.open_effects(ctx),
             Event::ClientLink(link) if link.split('/').take(2).eq([LINK_ID, LINK_OPEN]) => self.own.open(ctx),
