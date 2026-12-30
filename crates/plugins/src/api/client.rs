@@ -1,5 +1,5 @@
 choices! {
-    /// A behaviour of the client that a plugin can change while it runs.
+    /// A setting the player can toggle in the client settings, although plugins can also override it.
     ClientSetting {
         /// The pictures wait for the monitor, so that they are not cut when something moves.
         VerticalSync,

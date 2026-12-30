@@ -154,7 +154,7 @@ A bubble of the chat.
 
 ## ClientSetting
 
-A behaviour of the client that a plugin can change while it runs.
+A setting the player can toggle in the client settings, although plugins can also override it.
 
 | Method | What it does |
 |---|---|
